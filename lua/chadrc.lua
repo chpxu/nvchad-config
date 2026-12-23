@@ -16,6 +16,10 @@ M.base46 = {
 }
 
 M.nvdash = { load_on_startup = true }
+
+-- Non-NixOS only: extra tools for :MasonInstallAll that NvChad does not work out by itself
+M.mason = { pkgs = { "tree-sitter-cli", "fprettify", "typstyle" } }
+
 -- M.ui = {
 --       tabufline = {
 --          lazyload = false

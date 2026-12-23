@@ -1,9 +1,11 @@
-direnvSetup = {
+local direnvSetup = {
   -- Path to the direnv executable
   bin = "direnv",
 
   -- Whether to automatically load direnv when entering a directory with .envrc
   autoload_direnv = true,
+  -- Servers can attach before the environment is ready, so restart them once it is
+  auto_restart_lsp = true,
 
   -- Statusline integration
   statusline = {
@@ -30,11 +32,22 @@ direnvSetup = {
   },
 }
 
+-- Use a tool from PATH when it exists, otherwise let the plugin use its own default
+local function if_executable(name, value)
+  if vim.fn.executable(name) == 1 then
+    return value or name
+  end
+end
+
 return {
   {
     "stevearc/conform.nvim",
     event = "BufWritePre", -- uncomment for format on save
-    opts = require "configs.conform",
+    -- Must be a function: configs.conform requires conform.nvim, which is not installed
+    -- yet when lazy.nvim reads this file on a new machine
+    opts = function()
+      return require "configs.conform"
+    end,
   },
 
   -- These are some examples, uncomment them if you want to see them work!
@@ -64,63 +77,54 @@ return {
         "c",
         "cpp",
         "typescript",
+        "tsx",
+        "javascript",
+        "vue",
+        "nix",
+        "bash",
+        "json",
+        "yaml",
+        "toml",
+        "cmake",
+        "make",
       },
     },
   },
   {
     "NotAShelf/direnv.nvim",
+    lazy = false, -- defaults.lazy is true and nothing else would load it
+    cond = function()
+      return vim.fn.executable "direnv" == 1
+    end,
     config = function()
       require("direnv").setup(direnvSetup)
     end,
   },
   {
     "andymass/vim-matchup",
+    lazy = false,
     init = function()
-      -- modify your configuration vars here
       vim.g.matchup_treesitter_stopline = 500
-
-      -- or call the setup function provided as a helper. It defines the
-      -- configuration vars for you
-      require("match-up").setup {
-        treesitter = {
-          stopline = 500,
-        },
-      }
     end,
-    -- or use the `opts` mechanism built into `lazy.nvim`. It calls
-    -- `require('match-up').setup` under the hood
-    ---@type matchup.Config
-    opts = {
-      treesitter = {
-        stopline = 500,
-      },
-    },
   },
   {
     "chpxu/neogen",
     cmd = "Neogen",
-    config = true,
     opts = {},
   },
   {
-    -- This is meant to be used in a NixOS setup, so do not install individually as NixOS cannot run
-    -- dynamically
-    "mason-org/mason.nvim",
-    opts = {
-      PATH = "skip",
-    },
-  },
-  {
     "chomosuke/typst-preview.nvim",
-    lazy = false, -- or ft = 'typst'
+    ft = "typst",
     version = "1.*",
-    opts = {
-      debug = false,
-      open_cmd = "firefox-devedition %s -P default --class typst-preview",
-      dependencies_bin = {
-        tinymist = "tinymist",
-        websocat = "websocat",
-      },
-    }, -- lazy.nvim will implicitly calls `setup {}`
+    opts = function()
+      return {
+        open_cmd = if_executable("firefox-devedition", "firefox-devedition %s -P default --class typst-preview"),
+        -- When these are nil, :TypstPreviewUpdate downloads them (non-NixOS only)
+        dependencies_bin = {
+          tinymist = if_executable "tinymist",
+          websocat = if_executable "websocat",
+        },
+      }
+    end,
   },
 }

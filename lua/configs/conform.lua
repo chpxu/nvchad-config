@@ -8,7 +8,7 @@ local function treefmt_or(formatter)
 end
 
 local prettier = treefmt_or("prettier")
-local clang_format = treefmt_or("clang_format")
+local clang_format = treefmt_or("clang-format")
 local shfmt = treefmt_or("shfmt")
 
 local options = {
@@ -37,13 +37,14 @@ local options = {
   formatters = {
     treefmt = {
       cwd = require("conform.util").root_file({ "flake.nix", "treefmt.toml", ".treefmt.toml" }),
-      require_cwd = false,
+      -- Without a project root, treefmt must count as unavailable or the fallback never runs
+      require_cwd = true,
     },
   },
 
   format_on_save = {
     lsp_format = "fallback",
-    timeout_ms = 1000, 
+    timeout_ms = 3000,
   },
 }
 
