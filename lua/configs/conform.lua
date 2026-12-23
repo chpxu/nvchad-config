@@ -1,58 +1,51 @@
---local options = {
- -- formatters_by_ft = {
-  --  lua = { "stylua" },
-    -- css = { "prettier" },
-    -- html = { "prettier" },
-  --},
+-- On my personal devices, I have NixOS so we should use a project's treefmt configuration,
+-- Either look for treefmt.toml or pass `packages = [ config.treefmt.build.wrapper ];` into the project's devshell
+-- For non-NixOS systems, either treefmt is installed or we already have the individual formatters 
+--
+-- treefmt_or looks for treefmt and otherwise, the formatter
+local function treefmt_or(formatter)
+  return { "treefmt", formatter, stop_after_first = true }
+end
 
-  -- format_on_save = {
-  --   -- These options will be passed to conform.format()
-  --   timeout_ms = 500,
-  --   lsp_fallback = true,
-  -- },
---}
-local conformSetup = {
-	formatters_by_ft = {
+local prettier = treefmt_or("prettier")
+local clang_format = treefmt_or("clang_format")
+local shfmt = treefmt_or("shfmt")
 
-		sh = { "shfmt" },
-		bash = { "shfmt" },
-		-- Nix
-		nix = { "nixfmt" },
-		-- Fortran
-		fortran = { "fprettify" },
-		-- C / C++
-		c = { "clang_format" },
-		cpp = { "clang_format" },
-		-- Web (Vue 3 / TS / JS / CSS / JSON / Markdown)
-		vue = { "prettier" },
-		typescript = { "prettier" },
-		javascript = { "prettier" },
-		css = { "prettier" },
-		html = { "prettier" },
-		json = { "prettier" },
-		jsonc = { "prettier" },
-		markdown = { "prettier" },
-		-- Lua (NvChad default formatter)
-		lua = { "stylua" },
-		typst = { "typstyle" },
-	},
+local options = {
+  -- Default formatters, otherwise treefmt
+  formatters_by_ft = {
+    sh = shfmt,
+    bash = shfmt,
+    nix = treefmt_or("nixfmt"),
+    fortran = treefmt_or("fprettify"),
+    c = clang_format,
+    cpp = clang_format,
+    vue = prettier,
+    typescript = prettier,
+    javascript = prettier,
+    css = prettier,
+    html = prettier,
+    json = prettier,
+    jsonc = prettier,
+    markdown = prettier,
+    lua = treefmt_or("stylua"),
+    typst = treefmt_or("typstyle"),
+    -- everything else
+    ["_"] = { "treefmt" },
+  },
+  -- Look for treefmt configuration 
+  formatters = {
+    treefmt = {
+      cwd = require("conform.util").root_file({ "flake.nix", "treefmt.toml", ".treefmt.toml" }),
+      require_cwd = false,
+    },
+  },
 
-	-- Format on save (remove if you prefer manual triggering)
-	format_on_save = {
-		-- lsp_fallback = true
-		lsp_format = "fallback",
-		timeout_ms = 500,
-	},
+  format_on_save = {
+    lsp_format = "fallback",
+    timeout_ms = 1000, 
+  },
 }
 
---return {
---
---	{
---		"stevearc/conform.nvim",
---		config = function()
---			require("conform").setup(conformSetup)
---		end,
---	},
---	
---}
-return conformSetup
+return options
+
