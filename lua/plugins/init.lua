@@ -105,6 +105,7 @@ return {
     lazy = false,
     init = function()
       vim.g.matchup_treesitter_stopline = 500
+      vim.g.matchup_treesitter_disabled = { "vim" }
     end,
   },
   {
