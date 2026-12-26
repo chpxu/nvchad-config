@@ -49,7 +49,10 @@ return {
       return require "configs.conform"
     end,
   },
-
+  {
+    "chpxu/conquest-lsp",
+    lazy = false, -- needed for filetype detection
+  },
   -- These are some examples, uncomment them if you want to see them work!
   {
     "neovim/nvim-lspconfig",
