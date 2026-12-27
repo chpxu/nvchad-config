@@ -108,6 +108,7 @@ return {
     lazy = false,
     init = function()
       vim.g.matchup_treesitter_stopline = 500
+      -- There is a serious error on vim files for me
       vim.g.matchup_treesitter_disabled = { "vim" }
     end,
   },
