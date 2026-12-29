@@ -40,6 +40,8 @@ local function if_executable(name, value)
 end
 
 return {
+
+  { import = "nvchad.blink.lazyspec" },
   {
     "stevearc/conform.nvim",
     event = "BufWritePre", -- uncomment for format on save
@@ -56,7 +58,16 @@ return {
   {
   "saghen/blink.cmp",
   opts = {
-    completion = { ghost_text = { enabled = true } },
+    completion = { ghost_text = { enabled = true }, trigger = {
+      -- Allow space as trigger for CONQUEST files
+        show_on_blocked_trigger_characters = function()
+          if vim.bo.filetype == "conquest" then
+            return { "\n", "\t" }
+          end
+          return { " ", "\n", "\t" }
+        end,
+      },
+ },
   },
 },
   -- These are some examples, uncomment them if you want to see them work!
@@ -68,7 +79,6 @@ return {
   },
 
   -- test new blink
-  { import = "nvchad.blink.lazyspec" },
 
   {
     "nvim-treesitter/nvim-treesitter",
