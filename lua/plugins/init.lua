@@ -61,7 +61,7 @@ return {
     completion = { ghost_text = { enabled = true }, trigger = {
       -- Allow space as trigger for CONQUEST files
         show_on_blocked_trigger_characters = function()
-          if vim.bo.filetype == "conquest" then
+          if vim.bo.filetype == "conquest" or vim.bo.filetype == "conquest_ion" then
             return { "\n", "\t" }
           end
           return { " ", "\n", "\t" }
