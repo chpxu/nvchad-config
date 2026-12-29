@@ -53,6 +53,12 @@ return {
     "chpxu/conquest-lsp",
     lazy = false, -- needed for filetype detection
   },
+  {
+  "saghen/blink.cmp",
+  opts = {
+    completion = { ghost_text = { enabled = true } },
+  },
+},
   -- These are some examples, uncomment them if you want to see them work!
   {
     "neovim/nvim-lspconfig",
